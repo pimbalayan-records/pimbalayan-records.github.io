@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="en"><head><title>School records request</title><meta name="description" content="Request SF10, SF9 and other school records online, or check the status of your request."><meta name="theme-color" content="#ffd02e"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap"><style>
+:root{color-scheme:light;--ink:#101a3a;--mut:#525d80;--line:#d5dbec;--soft:#eaf0ff;--blue:#1440b8;--sun:#ffd02e;--red:#c01f2e;--ok:#0b6b3f}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font-size:26px;line-height:1.1}h3{font-size:19px}
+button,.btn,input,select,textarea{font:inherit;color:inherit}button,.btn{display:inline-block;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:10px 16px;font-weight:700;background:var(--soft);color:var(--blue);text-decoration:none;text-align:center}
+.go{background:var(--blue)!important;color:#fff!important}button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid #e0a800;outline-offset:2px}
+label{display:block;font-weight:600;font-size:15px;margin-top:13px}label small,.mut{font-weight:400;color:var(--mut);font-size:14px}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:46px;margin-top:4px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:16px;font-weight:500}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500}.chk input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--blue)}
+.err{color:var(--red);font-weight:600;font-size:15px;margin-top:10px}.note{background:var(--soft);border-radius:10px;padding:11px 13px;font-size:15px;margin-top:12px}
+.demo{background:#101a3a;color:#fff;font-size:14px;padding:8px 16px;text-align:center}[hidden]{display:none!important}
+ol.st{list-style:none;margin:14px 0 0;padding:0}ol.st li{position:relative;padding:0 0 15px 30px;color:var(--mut)}ol.st li::before{content:"";position:absolute;left:3px;top:5px;width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:#fff;z-index:1}ol.st li:not(:last-child)::after{content:"";position:absolute;left:10px;top:12px;bottom:-8px;width:2px;background:var(--line)}
+ol.st li.d{color:var(--ink);font-weight:600}ol.st li.d::before{background:var(--blue);border-color:var(--blue)}ol.st li.n::before{background:var(--sun)}ol.st small{display:block;font-weight:400;color:var(--mut);font-size:14px}
+header{background:var(--sun);padding:18px 18px 0}header>div,main{max-width:520px;margin:auto}header b{font-size:19px;line-height:1.2;display:block}
+nav{display:flex;gap:4px;margin-top:14px}nav button{border-radius:12px 12px 0 0;background:#f0bd00;color:var(--ink);flex:1}nav [aria-selected=true]{background:#fff}
+main{padding:20px 18px 48px}.tid{font-size:46px;font-weight:800;line-height:1.1;margin:4px 0}.hp{position:absolute;left:-9999px}
+</style></head><body>
+<p class="demo" id="demo" hidden>Demo only. Please do not enter real learner information.</p>
+<header><div><b class="school"></b>School records request<nav role="tablist"><button role="tab" id="t1">New request</button><button role="tab" id="t2">Check status</button></nav></div></header>
+<main><div id="load" role="status"><p class="note" id="lmsg">Opening the form. Please wait a few seconds...</p><p style="margin-top:14px"><button class="go" id="again" hidden>Try again</button></p></div><div id="app" hidden><section id="s1"><form id="f" novalidate>
+<p class="mut">Takes about 2 minutes. No log-in needed.</p>
+<label>Student name<input id="fName" autocomplete="off" maxlength="120" placeholder="Last name, First name, Middle name"></label>
+<label>LRN <small>(12 digits)</small><input id="fLrn" inputmode="numeric" maxlength="12" autocomplete="off"></label>
+<label>What do you need?<select id="fType"></select></label>
+<label id="lOther" hidden>Which document?<input id="fOther" autocomplete="off" maxlength="120"></label>
+<label>Purpose<select id="fPurp"></select></label>
+<div id="tr" hidden><p class="note">For transfers, the school sends the SF10 straight to the new school (DepEd Order 54, s. 2016). You do not need to pick it up.</p><label>Name of new school<input id="fSchool" autocomplete="off" maxlength="120"></label></div>
+<label>Your name<input id="fReq" autocomplete="name" maxlength="120"></label>
+<label>Relationship to student<select id="fRel"><option value="">Choose one</option><option>Mother</option><option>Father</option><option>Guardian</option><option>Student (myself)</option><option>Other relative</option></select></label>
+<label>Mobile number<input id="fMob" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="09XX XXX XXXX"></label>
+<label>Email <small>(optional, for automatic updates)</small><input id="fMail" type="email" autocomplete="email" maxlength="120"></label>
+<label class="hp" aria-hidden="true">Website<input id="fWeb" tabindex="-1" autocomplete="off"></label>
+<label class="chk"><input type="checkbox" id="fOk"><span>I allow the school to use these details only to process this request (Data Privacy Act of 2012).</span></label>
+<p class="err" id="fErr" role="alert" hidden></p><p style="margin-top:14px"><button class="go" id="fGo" style="width:100%">Submit request</button></p></form>
+<div id="done" hidden></div></section>
+<section id="s2" hidden><form id="tf"><label>Tracking ID<input id="tId" autocomplete="off" placeholder="REQ-0001"></label><label>Last 4 digits of your mobile number<input id="tNo" inputmode="numeric" maxlength="4" autocomplete="off"></label><p class="err" id="tErr" role="alert" hidden></p><p style="margin-top:14px"><button class="go" id="tGo" style="width:100%">Check status</button></p></form><div id="tOut" aria-live="polite"></div></section>
+<p class="mut" id="help" style="margin-top:28px"></p></div></main>
+<script>
+{
+/* The school's system. If the Apps Script link ever changes, change it here. */
+const API="https://script.google.com/macros/s/AKfycbyinHR8pJsO2aBzpuwxWq-puD0bja30tZnyo8JUrYhJz_FC6Oy1R0TPtMydVz0r9jQMgQ/exec";
+let D=null;
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=t=>t?new Date(t).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Asia/Manila'}):'';
+/* No Google account is sent (credentials: omit), so it opens even when several accounts are signed in. */
+const call=async(fn,...args)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);let r;
+ try{const x=await fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),signal:c.signal});r=await x.json()}
+ catch(e){throw new Error('Could not reach the school system. Check your internet and try again.')}finally{clearTimeout(t)}
+ if(!r||!r.ok)throw new Error(r&&r.error||'Please try again.');return r.data};
+const busy=async(b,txt,fn)=>{const o=b.textContent;b.disabled=true;b.textContent=txt;try{return await fn()}finally{b.disabled=false;b.textContent=o}};
+const steps=(flow,log,status)=>{const last=s=>[...log].reverse().find(l=>l.s===s);const at=flow.indexOf(status)<0?1:flow.indexOf(status);return `<ol class="st">${flow.map((s,i)=>`<li class="${i<=at?'d':''} ${i===at?'n':''}">${E(s)}${i<=at&&last(s)?`<small>${fmt(last(s).t)}</small>`:''}</li>`).join('')}</ol>`};
+const show=n=>{$('s1').hidden=n!==1;$('s2').hidden=n!==2;$('t1').setAttribute('aria-selected',n===1);$('t2').setAttribute('aria-selected',n===2)};
+const opt=(i,a)=>$(i).innerHTML='<option value="">Choose one</option>'+[...a,'Others'].map(x=>`<option>${E(x)}</option>`).join('');
+$('t1').onclick=()=>show(1);$('t2').onclick=()=>show(2);
+const isTr=()=>D.s2s&&/^SF10/i.test($('fType').value)&&$('fPurp').value==='Transfer to another school';
+const sync=()=>{$('lOther').hidden=$('fType').value!=='Others';$('tr').hidden=!isTr()};$('fType').onchange=$('fPurp').onchange=sync;
+const g=i=>$(i).value.trim();
+$('f').onsubmit=async e=>{e.preventDefault();const mob=g('fMob').replace(/[^\d+]/g,'').replace(/^\+?63/,'0');
+ const bad=[[!g('fName'),'Enter the student name.','fName'],[!/^\d{12}$/.test(g('fLrn')),'The LRN must have 12 digits.','fLrn'],[!g('fType'),'Choose the document you need.','fType'],[g('fType')==='Others'&&!g('fOther'),'Write which document you need.','fOther'],[!g('fPurp'),'Choose the purpose.','fPurp'],[isTr()&&!g('fSchool'),'Enter the name of the new school.','fSchool'],[!g('fReq'),'Enter your name.','fReq'],[!g('fRel'),'Choose your relationship to the student.','fRel'],[!/^09\d{9}$/.test(mob),'Enter an 11-digit mobile number that starts with 09.','fMob'],[g('fMail')&&!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(g('fMail')),'Check the email address, or leave it blank.','fMail'],[!$('fOk').checked,'Please tick the box to allow the school to use these details.','fOk']].find(x=>x[0]);
+ const er=m=>{$('fErr').hidden=!m;$('fErr').textContent=m||''};if(bad){er(bad[1]);$(bad[2]).focus();return}er('');
+ try{const r=await busy($('fGo'),'Sending...',()=>call('submitRequest',{name:g('fName'),lrn:g('fLrn'),type:g('fType'),other:g('fOther'),purpose:g('fPurp'),school:g('fSchool'),req:g('fReq'),rel:g('fRel'),mob,email:g('fMail'),website:$('fWeb').value,consent:$('fOk').checked}));
+ $('tId').value=r.id;$('tNo').value=mob.slice(-4);$('f').reset();sync();$('f').hidden=true;$('done').hidden=false;
+ $('done').innerHTML=`<h2>Request received</h2><p style="margin-top:14px">Your Tracking ID</p><p class="tid">${E(r.id)}</p><p class="mut">Take a screenshot or write it down.${r.mailed?' We also emailed it to you.':''}</p><p class="note">${r.transfer?'No need to visit the school. We will tell you once the SF10 is sent to the new school.':'No need to visit yet. We will tell you when it is ready for pickup.'} You can also check your status here anytime.</p><p style="display:grid;gap:8px;margin-top:16px"><button class="go" id="d1">Check my status</button><button id="d2">New request</button></p>`;
+ $('d1').onclick=()=>{show(2);$('tf').requestSubmit()};$('d2').onclick=()=>{$('done').hidden=true;$('f').hidden=false};scrollTo(0,0)}catch(x){er(x.message)}};
+$('tf').onsubmit=async e=>{e.preventDefault();$('tErr').hidden=true;$('tOut').innerHTML='';
+ try{const r=await busy($('tGo'),'Checking...',()=>call('trackRequest',g('tId'),g('tNo'))),s=r.status;
+ $('tOut').innerHTML=`<div class="note"><b>${E(r.id)}: ${E(r.type)}</b><br>${s==='Needs Checking'?'The school is checking your details and may call you.':s==='Ready for Pickup'?'Ready. Bring your valid ID and Tracking ID.'+(D.hours?'<br>'+E(D.hours):''):s==='Released'||s==='Sent to New School'?'This request is complete.':'We are working on it. Please wait for our message.'}</div>${steps(r.flow,r.log,s)}`}catch(x){$('tErr').hidden=false;$('tErr').textContent=x.message}};
+const start=async()=>{$('again').hidden=true;$('lmsg').textContent='Opening the form. Please wait a few seconds...';
+ try{D=await call('info')}catch(e){$('lmsg').textContent=e.message;$('again').hidden=false;return}
+ $('demo').hidden=!D.demo;document.querySelectorAll('.school').forEach(e=>e.textContent=D.school);
+ opt('fType',D.docs);opt('fPurp',D.purposes);$('help').textContent=D.contact?'Need help? Contact the school: '+D.contact:'';
+ document.title='Request school records - '+D.school;$('load').hidden=true;$('app').hidden=false;sync()};
+$('again').onclick=start;show(new URLSearchParams(location.search).get('page')==='track'?2:1);start();
+}
+</script></body></html>
